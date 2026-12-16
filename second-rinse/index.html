@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Rinse Laundromat (sample site)</title>
+<meta name="description" content="A sample website for a made-up laundromat, with live open hours and a wash and fold price calculator.">
+<style>
+:root { --blue: #123f5c; --sky: #cfe6ee; --suds: #f7fbfc; --yolk: #ffc93c; --ink: #10242f; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--suds); color: var(--ink); font: 18px/1.55 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid #b3261e; outline-offset: 3px; }
+h1, h2 { line-height: 1.08; margin: 0 0 16px; text-wrap: balance; }
+p { margin: 0 0 16px; max-width: 58ch; }
+.in { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.sample { background: var(--ink); color: #fff; font-size: 16px; }
+.sample .in { padding-block: 4px; display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; }
+.sample a { display: inline-flex; min-height: 44px; align-items: center; }
+.hero { background: var(--blue); color: #fff; overflow: hidden; }
+.hero .in { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; padding-block: 64px; }
+.hero h1 { font-size: clamp(40px, 7vw, 76px); letter-spacing: -.03em; }
+.status { display: inline-block; background: var(--yolk); color: var(--ink); font-weight: 700; padding: 8px 16px; border-radius: 999px; margin-bottom: 24px; }
+.drum { width: 100%; max-width: 340px; justify-self: center; }
+.drum .load { transform-origin: 150px 150px; animation: turn 14s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+section, section.in { padding-block: 64px; }
+h2 { font-size: 34px; color: var(--blue); }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+table { width: 100%; border-collapse: collapse; }
+td, th { text-align: left; padding: 12px 0; border-bottom: 2px dotted #8fb4c2; font-weight: 400; }
+td { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.calc { background: var(--sky); }
+.calc label { font-weight: 700; }
+.calc input { font-size: 16px; }
+.calc input[type=range] { width: 100%; height: 44px; accent-color: var(--blue); }
+.rush { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.rush input { width: 24px; height: 24px; accent-color: var(--blue); }
+.total { font-size: 56px; font-weight: 700; color: var(--blue); line-height: 1.1; font-variant-numeric: tabular-nums; }
+footer { background: var(--ink); color: #fff; padding-block: 40px; }
+@media (max-width: 760px) { .hero .in, .split { grid-template-columns: 1fr; gap: 32px; } .hero .in { padding-block: 40px; } .drum { max-width: 220px; } section, section.in { padding-block: 48px; } }
+@media (prefers-reduced-motion: reduce) { .drum .load { animation: none; } }
+</style>
+</head>
+<body>
+<div class="sample"><div class="in"><span>Sample site. This laundromat is made up.</span><a href="../index.html">Back to Maximo LoVullo</a></div></div>
+<main>
+  <div class="hero"><div class="in">
+    <div>
+      <p class="status" id="status">Open 7 days</p>
+      <h1>Bring the big load.</h1>
+      <p>Washers that fit a comforter, dryers that actually get hot, and somebody here if a machine acts up.</p>
+    </div>
+    <svg class="drum" viewBox="0 0 300 300" role="img" aria-label="Clothes turning in a washing machine">
+      <circle cx="150" cy="150" r="146" fill="#dfe9ed"/><circle cx="150" cy="150" r="118" fill="#0b2a3e"/>
+      <g class="load"><path d="M70 170q30-50 80-30t70-20q20 60-30 95t-120-45z" fill="#ffc93c"/><path d="M95 110q40-40 85-15t25 50q-50 10-70-5t-40-30z" fill="#e8695a"/><path d="M100 190q50-20 90 5-20 40-60 35t-30-40z" fill="#f7fbfc"/></g>
+      <circle cx="150" cy="150" r="118" fill="none" stroke="#8fb4c2" stroke-width="10"/><path d="M75 95q25-40 70-48" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".6"/>
+    </svg>
+  </div></div>
+  <section class="in split">
+    <div><h2>Do it yourself</h2><table id="washers"></table><p style="margin-top:16px" id="dryer"></p></div>
+    <div><h2>Hours</h2><table id="hours"></table><p style="margin-top:16px" id="last"></p></div>
+  </section>
+  <section class="calc"><div class="in split">
+    <div>
+      <h2>Or let us fold it</h2>
+      <p>Drop a bag off and pick it up the next day, washed, dried and folded.</p>
+      <label for="lbs">About how heavy is your bag? <span id="lbsOut"></span></label>
+      <input type="range" id="lbs" min="5" max="60" value="18">
+      <label class="rush"><input type="checkbox" id="rush"> I need it today (in by 9 am)</label>
+    </div>
+    <div aria-live="polite"><p>Your price</p><p class="total" id="total"></p><p id="note"></p></div>
+  </div></section>
+</main>
+<footer><div class="in"><p>Second Rinse Laundromat. Questions? Call <span id="phone"></span> (not a real number).</p></div></footer>
+<script src="shop.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+function row(table, left, right) {
+  const tr = table.insertRow(), th = document.createElement("th");
+  th.scope = "row"; th.textContent = left; tr.append(th); tr.insertCell().textContent = right;
+}
+$("status").textContent = openNow(new Date()).text;
+SHOP.washers.forEach(([name, price]) => row($("washers"), name, dollars(price)));
+$("dryer").textContent = `Dryers: ${SHOP.dryer}.`;
+const span = (d) => `${clock(SHOP.hours[d][0])} to ${clock(SHOP.hours[d][1])}`;
+row($("hours"), "Monday to Friday", span(1)); row($("hours"), "Saturday", span(6)); row($("hours"), "Sunday", span(0));
+$("last").textContent = `Start your last wash ${SHOP.lastWash} minutes before we close.`;
+$("phone").textContent = SHOP.phone;
+function price() {
+  const lbs = Number($("lbs").value), rush = $("rush").checked;
+  $("lbsOut").textContent = `${lbs} pounds`;
+  $("total").textContent = dollars(foldPrice(lbs, rush));
+  $("note").textContent = `${dollars(SHOP.fold.perPound)} a pound, ${dollars(SHOP.fold.minimum)} minimum${rush ? `, plus ${dollars(SHOP.fold.rush)} for same day` : ""}.`;
+}
+$("lbs").addEventListener("input", price); $("rush").addEventListener("change", price); price();
+</script>
+</body>
+</html>

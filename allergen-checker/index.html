@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allergen Checker, by Maximo LoVullo</title>
+<meta name="description" content="Reads a menu description, flags the nine major allergens with reasons, and lists what to ask the kitchen. Tested in the open, misses included.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="wrap top"><a class="who" href="../index.html">Maximo LoVullo</a><nav aria-label="Main"><a href="../index.html#projects">All projects</a></nav></header>
+<main id="main" class="wrap project">
+  <h1>Allergen Checker</h1>
+  <p>Menus leave things out. Caesar dressing usually has anchovies, and soy sauce is usually brewed with wheat. This reads a dish description, flags the nine major US allergens, says why, and lists what to ask the kitchen.</p>
+  <p><strong>This is a practice project. Don't use it to decide what's safe to eat.</strong> Always ask the kitchen.</p>
+
+  <h2 id="try">Try it</h2>
+  <div class="two">
+    <div>
+      <label for="dish">Menu description</label>
+      <textarea id="dish">Crispy chicken sandwich on brioche with Caesar slaw and fries</textarea>
+      <div class="samples" aria-label="Example dishes">
+        <button type="button">Roasted eggplant with tahini and herbs</button>
+        <button type="button">Coconut milk curry with chickpeas and rice</button>
+        <button type="button">Beer-battered cod with tartar sauce</button>
+      </div>
+    </div>
+    <div class="panel out" id="out" aria-live="polite"></div>
+  </div>
+
+  <h2>How often is it right?</h2>
+  <p>A dish only counts as right when every allergen matches. A missed allergen is the dangerous kind of mistake, so those are counted on their own.</p>
+  <p class="score" id="score"></p>
+  <div class="scroll"><table><thead><tr><th scope="col">Dish</th><th scope="col">Should flag</th><th scope="col">Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+  <h2>What it still gets wrong</h2>
+  <p>It only knows what's written down. "Bloody Mary" hides Worcestershire sauce, and "crab cakes" hides breadcrumbs, but the menu doesn't say so and neither does this. These 20 dishes are a starter set. Next I'm adding my own from eight years in kitchens, including shared fryers and other cross-contact.</p>
+</main>
+<script src="checker.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+function list(parent, title, items) {
+  add(parent, "h3", title);
+  const ul = add(parent, "ul", "");
+  items.forEach((i) => add(ul, "li", i));
+}
+function show() {
+  const out = $("out"), r = check($("dish").value);
+  out.replaceChildren();
+  if (r.allergens.length) list(out, "Flagged", r.allergens.map((a) => `${a.name} (${a.reasons.join("; ")})`));
+  else { add(out, "h3", "Flagged"); add(out, "p", "Nothing in the words. That doesn't mean it's safe."); }
+  list(out, "Ask the kitchen", r.ask.length ? r.ask : ["What's in this that the menu doesn't say?"]);
+}
+$("dish").addEventListener("input", show);
+document.querySelectorAll(".samples button").forEach((b) => b.addEventListener("click", () => { $("dish").value = b.textContent; show(); }));
+show();
+
+let right = 0, missed = 0, extra = 0;
+for (const [dish, expected] of TEST_DISHES) {
+  const want = expected ? expected.split(", ") : [], got = check(dish).allergens.map((a) => a.name);
+  const miss = want.filter((a) => !got.includes(a)), over = got.filter((a) => !want.includes(a));
+  missed += miss.length; extra += over.length;
+  const ok = !miss.length && !over.length;
+  right += ok;
+  const row = add($("rows"), "tr", "", ok ? "" : "miss");
+  add(row, "td", dish);
+  add(row, "td", expected || "nothing");
+  add(row, "td", ok ? "Right" : [miss.length && `Missed ${miss.join(", ")}`, over.length && `Flagged ${over.join(", ")} by mistake`].filter(Boolean).join(". "));
+}
+$("score").textContent = `${right} of ${TEST_DISHES.length} dishes right. ${missed} allergens missed, ${extra} flagged by mistake.`;
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Reply, by Maximo LoVullo</title>
+<meta name="description" content="A support inbox helper that sorts customer messages, drafts an answer from the shop's own rules, and hands over to a person when it isn't sure.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="wrap top"><a class="who" href="../index.html">Maximo LoVullo</a><nav aria-label="Main"><a href="../index.html#projects">All projects</a></nav></header>
+<main id="main" class="wrap project">
+  <h1>First Reply</h1>
+  <p>Small shops get the same questions all day. This reads a customer's message, sorts it, and drafts an answer using only the shop's real hours, prices and rules. When nothing matches, it passes the message to a person.</p>
+  <p>The shop is <a href="../second-rinse/index.html">Second Rinse</a>, a laundromat I made up. Nothing you type leaves this page.</p>
+
+  <h2 id="try">Try it</h2>
+  <div class="two">
+    <div>
+      <label for="msg">Customer message</label>
+      <textarea id="msg">washer 12 took my quarters and never started</textarea>
+      <div class="samples" aria-label="Example messages">
+        <button type="button">How much is the big washer?</button>
+        <button type="button">There's smoke coming out of dryer 4</button>
+        <button type="button">do you take apple pay</button>
+      </div>
+    </div>
+    <div class="panel out" id="out" aria-live="polite"></div>
+  </div>
+
+  <h2>How often is it right?</h2>
+  <p>I run it on <span id="count"></span> sample messages where the right answer is already marked. This runs live in your browser, and the misses stay on the page.</p>
+  <p class="score" id="score"></p>
+  <div class="scroll"><table><thead><tr><th scope="col">Message</th><th scope="col">Should be</th><th scope="col">It said</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+  <h2>What it still gets wrong</h2>
+  <p>It only knows the words it was given. "I put six dollars in and nothing happened" is clearly about a broken machine, but it has none of the clue words. The sample messages were also written for this test. Real customers will be messier.</p>
+  <p>Two misses are worse than the rest, because it answers when it shouldn't. It gives normal hours to someone asking about Christmas Day, and it treats a home pickup request as a normal drop-off. It also doesn't mark "a really loud bang and it smells weird" as urgent. A person should read every draft before it's sent.</p>
+  <p>There's no AI in this version. It's plain word matching, and that's on purpose: it sets the score an AI version has to beat before it's worth paying for.</p>
+</main>
+<script src="../second-rinse/shop.js"></script>
+<script src="triage.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+function show() {
+  const out = $("out"), r = triage($("msg").value);
+  out.replaceChildren();
+  add(out, "h3", "Goes to");
+  add(out, "p", r.urgent ? `${r.topic}, right now` : r.topic);
+  add(out, "h3", "Why");
+  add(out, "p", r.why.join(" "));
+  add(out, "h3", "Draft reply");
+  add(out, "p", r.reply || "None. A person should answer this one.", r.reply ? "reply" : "");
+}
+$("msg").addEventListener("input", show);
+document.querySelectorAll(".samples button").forEach((b) => b.addEventListener("click", () => { $("msg").value = b.textContent; show(); }));
+show();
+
+let right = 0;
+for (const [text, topic, urgent] of TEST_MESSAGES) {
+  const r = triage(text), ok = r.topic === topic && r.urgent === urgent;
+  right += ok;
+  const row = add($("rows"), "tr", "", ok ? "" : "miss");
+  add(row, "td", text);
+  add(row, "td", topic + (urgent ? ", urgent" : ""));
+  add(row, "td", (ok ? "Right" : `Miss: ${r.topic}${r.urgent ? ", urgent" : ""}`));
+}
+$("count").textContent = TEST_MESSAGES.length;
+$("score").textContent = `${right} of ${TEST_MESSAGES.length} right (${Math.round(100 * right / TEST_MESSAGES.length)}%)`;
+</script>
+</body>
+</html>
